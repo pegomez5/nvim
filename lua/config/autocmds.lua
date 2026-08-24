@@ -57,6 +57,21 @@ local function apply_transparency()
   end
 end
 
+-- Create a transparent-background FloatBorder for Blink.cmp
+local function set_clear_border()
+  local hl = vim.api.nvim_get_hl(0, { name = "FloatBorder", link = false })
+  vim.api.nvim_set_hl(0, "FloatBorder", {
+    fg = hl.fg,
+    bg = "NONE",
+  })
+end
+
+-- Re-apply whenever the colorscheme changes/loads
+vim.api.nvim_create_autocmd("ColorScheme", {
+  pattern = "*",
+  callback = set_clear_border,
+})
+
 -- Apply transparency settings every time colorscheme is ran
 vim.api.nvim_create_autocmd("ColorScheme", {
   pattern = "*",
@@ -70,6 +85,7 @@ vim.api.nvim_create_autocmd("User", {
     -- vim.schedule defers the function to the main event loop, ensuring
     -- it runs after all background theme-loading tasks are 100% complete.
     vim.schedule(apply_transparency)
+    vim.schedule(set_clear_border)
   end,
 })
 
